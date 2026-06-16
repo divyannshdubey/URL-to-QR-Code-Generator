@@ -1,30 +1,34 @@
-import express from "express";
-import qr from "qr-image";
-import fs from "fs";
-import path from "path";
+const express = require('express');
+const QRCode = require('qrcode');
+const bodyParser = require('body-parser');
+const path = require('path');
 
 const app = express();
-const PORT = 3000;
 
-app.use(express.json());
-app.use(express.static("public"));
+// Middleware
+app.use(bodyParser.json());
+app.use(express.static('public'));
 
-app.post("/generate", (req, res) => {
-  const { url } = req.body;
+// Route
+app.post('/generate', async (req, res) => {
+    const { text, size } = req.body;
 
-  const fileName = `qr_${Date.now()}.png`;
-  const filePath = path.join("public", fileName);
+    if (!text) {
+        return res.json({ error: "No text provided" });
+    }
 
-  const qr_png = qr.image(url, { type: "png" });
-  qr_png.pipe(fs.createWriteStream(filePath));
-
-fs.appendFileSync("URL.txt", url + "\n");
-
-  res.json({
-    qrUrl: `/${fileName}`
-  });
+    try {
+        const qr = await QRCode.toDataURL(text, {
+            width: parseInt(size) || 300
+        });
+        res.json({ qr });
+    } catch (err) {
+        res.json({ error: "Error generating QR" });
+    }
 });
 
+// Start server
+const PORT = 3000;
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+    console.log(`Server running on http://localhost:${PORT}`);
 });

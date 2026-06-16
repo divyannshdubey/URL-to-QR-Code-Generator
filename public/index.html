@@ -1,31 +1,114 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>QR Code Generator</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <title>QR Code Generator Pro</title>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #5a67d8;
+    }
+
+    img {
+      margin-top: 20px;
+      width: 200px;
+    }
+
+    a {
+      display: block;
+      margin-top: 10px;
+      color: #667eea;
+      text-decoration: none;
+    }
+  </style>
 </head>
+
 <body>
-  <div class="card">
-    <h1>QR Generator</h1>
-    <p>Paste a link to generate QR code</p>
 
-    <form id="qrForm">
-      <input
-        type="url"
-        id="url"
-        placeholder="https://example.com"
-        required
-      />
-      <button type="submit">Generate</button>
-    </form>
+<div class="container">
+  <h1>QR Generator</h1>
 
-    <div id="result" class="hidden">
-      <img id="qrImage" />
-      <a id="download" download="qr.png">Download QR</a>
-    </div>
+  <input type="text" id="text" placeholder="Enter URL or text">
+
+  <select id="size">
+    <option value="200">Small</option>
+    <option value="300">Medium</option>
+    <option value="400">Large</option>
+  </select>
+
+  <button onclick="generateQR()">Generate QR</button>
+
+  <div>
+    <img id="qrImage" src="">
+    <a id="downloadLink" download="qrcode.png">Download QR</a>
   </div>
+</div>
 
-  <script src="script.js"></script>
+<script>
+async function generateQR() {
+  const text = document.getElementById('text').value;
+  const size = document.getElementById('size').value;
+
+  const res = await fetch('/generate', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ text, size })
+  });
+
+  const data = await res.json();
+
+  if (data.qr) {
+    document.getElementById('qrImage').src = data.qr;
+    document.getElementById('downloadLink').href = data.qr;
+  } else {
+    alert("Error generating QR");
+  }
+}
+</script>
+
 </body>
 </html>
